@@ -36,21 +36,31 @@ while :; do
             http://*|https://*) ;;
             *) log "skip invalid url: $url"; continue ;;
         esac
-        code=$(curl -sS -o /dev/null -m 30 --compressed \
-            -A "$UA" \
-            -H 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8' \
-            -H 'Accept-Language: en-US,en;q=0.9' \
-            -H 'Sec-Fetch-Mode: navigate' \
-            -H 'Sec-Fetch-Dest: document' \
-            -H 'Sec-Fetch-Site: none' \
-            -H 'Sec-Fetch-User: ?1' \
-            -H 'Upgrade-Insecure-Requests: 1' \
-            -H 'sec-ch-ua: "Google Chrome";v="157", "Chromium";v="157", "Not_A Brand";v="24"' \
-            -H 'sec-ch-ua-mobile: ?0' \
-            -H 'sec-ch-ua-platform: "Windows"' \
-            -w '%{http_code}' \
-            "$url" 2>/dev/null || echo 000)
-        log "$url -> $code"
+        attempt=0
+        while :; do
+            attempt=$((attempt + 1))
+            code=$(curl -sS -o /dev/null -m 30 --compressed \
+                -A "$UA" \
+                -H 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8' \
+                -H 'Accept-Language: en-US,en;q=0.9' \
+                -H 'Sec-Fetch-Mode: navigate' \
+                -H 'Sec-Fetch-Dest: document' \
+                -H 'Sec-Fetch-Site: none' \
+                -H 'Sec-Fetch-User: ?1' \
+                -H 'Upgrade-Insecure-Requests: 1' \
+                -H 'sec-ch-ua: "Google Chrome";v="157", "Chromium";v="157", "Not_A Brand";v="24"' \
+                -H 'sec-ch-ua-mobile: ?0' \
+                -H 'sec-ch-ua-platform: "Windows"' \
+                -w '%{http_code}' \
+                "$url" 2>/dev/null || true)
+            [ -n "$code" ] || code=000
+            case "$code" in
+                2*|3*) break ;;
+            esac
+            [ "$attempt" -ge 3 ] && break
+            sleep 10
+        done
+        log "$url -> $code (attempt $attempt)"
     done
     sleep "$INTERVAL"
 done

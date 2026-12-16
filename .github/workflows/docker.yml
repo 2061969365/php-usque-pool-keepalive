@@ -1,0 +1,104 @@
+name: docker
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=tag
+            type=sha,format=short
+            type=raw,value=2026.12.16.1-keepalive,enable={{is_default_branch}}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run container and probe /healthz
+        run: |
+          set -euxo pipefail
+          docker pull "$IMAGE@${{ needs.build.outputs.digest }}"
+          docker run -d --name pp \
+            -p 8080:8080 \
+            -e NODE_TOKEN=smoke-test-token-1234 \
+            -e KEEPALIVE_PEERS='http://127.0.0.1:8080/' \
+            -e KEEPALIVE_INTERVAL_SEC=5 \
+            -v ppdata:/data \
+            "$IMAGE@${{ needs.build.outputs.digest }}"
+          # /status does NOT trigger the lazy boot, so this proves the
+          # entrypoint auto-kick brought the node up without external requests.
+          ok=0
+          for i in $(seq 1 90); do
+            st=$(curl -sS --max-time 5 http://127.0.0.1:8080/status || true)
+            if printf '%s' "$st" | grep -q '"gateway": true'; then ok=1; break; fi
+            sleep 2
+          done
+          echo "--- /health (informational) ---"
+          curl -sS --max-time 60 http://127.0.0.1:8080/health | head -c 2000 || true
+          echo
+          echo "--- logs ---"
+          docker logs pp || true
+          echo "--- maint log ---"
+          docker exec pp sh -c 'tail -n 80 /data/.zen/maint-worker.log 2>/dev/null || true' || true
+          echo "--- assets ---"
+          docker exec pp ls -l /data/.zen/usque /data/.zen/opencode2api || true
+          echo "--- keepalive ---"
+          ka=$(docker logs pp 2>&1 | grep -c '\[keepalive\].*-> 200' || true)
+          docker logs pp 2>&1 | grep '\[keepalive\]' | tail -n 5 || true
+          running=$(docker inspect -f '{{.State.Running}}' pp)
+          docker rm -f pp || true
+          test "$ok" = 1
+          test "$running" = "true"
+          test "$ka" -ge 1

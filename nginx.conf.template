@@ -1,0 +1,22 @@
+server {
+    listen ${PORT};
+    server_name _;
+
+    root /app;
+    index index.php;
+    client_max_body_size 32m;
+
+    location / {
+        try_files $uri /index.php$is_args$args;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /app/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_pass 127.0.0.1:9000;
+        fastcgi_read_timeout 3600s;
+        fastcgi_send_timeout 3600s;
+        fastcgi_buffering off;
+    }
+}

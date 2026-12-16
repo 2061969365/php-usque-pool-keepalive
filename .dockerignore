@@ -1,0 +1,7 @@
+.git
+.github
+README.md
+docker-compose.yml
+*.zip
+_unzip
+node_modules

@@ -1,0 +1,7 @@
+* text=auto
+Dockerfile text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.template text eol=lf
+index.php text eol=lf

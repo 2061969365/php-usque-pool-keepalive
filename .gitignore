@@ -1,0 +1,6 @@
+node_modules
+.zen
+data
+*.log
+*.zip
+_unzip

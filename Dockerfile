@@ -4,11 +4,11 @@
 #   opencode2api + multi-tunnel usque MASQUE pool
 # Self-contained linux/amd64 image:
 #   - usque from zen-node-assets release v2026.12.02
-#   - opencode2api from release o2a-gw-v1.5.2-o2a.1
+#   - opencode2api from release o2a-gw-v1.5.2-mcp2
 # Served by nginx + php-fpm (concurrent, SSE-friendly).
 
 ARG ASSETS_BASE_URL=https://github.com/2061969365/zen-node-assets/releases/download/v2026.12.02
-ARG O2A_TAR_URL=https://github.com/2061969365/zen-node-assets/releases/download/o2a-gw-v1.5.2-o2a.1/opencode2api-v1.5.2-o2a.1-linux-amd64.tar.gz
+ARG O2A_TAR_URL=https://github.com/2061969365/zen-node-assets/releases/download/o2a-gw-v1.5.2-mcp2/opencode2api-v1.5.2-mcp2-linux-amd64.tar.gz
 
 FROM debian:bookworm-slim AS assets
 ARG ASSETS_BASE_URL
@@ -21,10 +21,10 @@ RUN set -eux; \
     curl -fsSL "$ASSETS_BASE_URL/usque" -o usque; \
     echo "a3ad4dce52cc33825fd8bfab520bb2a03f80891b69920819aa391d6a42c6bf10  usque" | sha256sum -c -; \
     curl -fsSL "$O2A_TAR_URL" -o o2a.tar.gz; \
-    echo "6a3b0dbfcd649b668248296a65ea1b605358cd59565f4d4827788f3142f9d709  o2a.tar.gz" | sha256sum -c -; \
+    echo "a2b52f81a8c62eed9795ce462f74e8ce3406915fa196ca48bbfc9d5c67a56d35  o2a.tar.gz" | sha256sum -c -; \
     tar -xzf o2a.tar.gz; \
-    cp opencode2api_v1.5.2-o2a.1_linux_amd64/opencode2api ./opencode2api; \
-    echo "817c5620b4faecb7c30a700c29ee85efade09a06cde6b4aea75058a29bb38f87  opencode2api" | sha256sum -c -; \
+    cp opencode2api_v1.5.2-mcp2_linux_amd64/opencode2api ./opencode2api; \
+    echo "a8924f4311cde8761483b3e868002b8c19d36021c75bdac0b29c1cdcaaca1cb4  opencode2api" | sha256sum -c -; \
     chmod 0755 usque opencode2api
 
 FROM php:8.4-fpm-bookworm

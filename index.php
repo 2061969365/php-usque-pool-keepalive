@@ -16,11 +16,11 @@
 
 const RELAY_BUILD = '2026.12.15.1-usque-pool';
 
-const O2A_VERSION = 'v1.5.2-o2a.1';
-const O2A_TAR_MEMBER = 'opencode2api_v1.5.2-o2a.1_linux_amd64/opencode2api';
-const O2A_TAR_SHA256 = '6a3b0dbfcd649b668248296a65ea1b605358cd59565f4d4827788f3142f9d709';
-const O2A_SHA256 = '817c5620b4faecb7c30a700c29ee85efade09a06cde6b4aea75058a29bb38f87';
-const O2A_SIZE = 13930680;
+const O2A_VERSION = 'v1.5.2-mcp2';
+const O2A_TAR_MEMBER = 'opencode2api_v1.5.2-mcp2_linux_amd64/opencode2api';
+const O2A_TAR_SHA256 = 'a2b52f81a8c62eed9795ce462f74e8ce3406915fa196ca48bbfc9d5c67a56d35';
+const O2A_SHA256 = 'a8924f4311cde8761483b3e868002b8c19d36021c75bdac0b29c1cdcaaca1cb4';
+const O2A_SIZE = 14610592;
 
 const MAINT_MAX_SEC = 180;
 const BURNED_PREFIX_TTL_SEC = 1800; // 30 minutes
@@ -120,7 +120,7 @@ function o2a_tar_url(): string
 {
     return setting(
         'OPENCODE2API_TARBALL_URL',
-        'https://github.com/2061969365/zen-node-assets/releases/download/o2a-gw-v1.5.2-o2a.1/opencode2api-v1.5.2-o2a.1-linux-amd64.tar.gz'
+        'https://github.com/2061969365/zen-node-assets/releases/download/o2a-gw-v1.5.2-mcp2/opencode2api-v1.5.2-mcp2-linux-amd64.tar.gz'
     );
 }
 

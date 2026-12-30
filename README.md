@@ -5,7 +5,7 @@ zen-node `php-usque-pool` 的**互相保活**版本，专门给会休眠的面�
 - 镜像：`ghcr.io/2061969365/php-usque-pool-keepalive:latest`
 - 架构：`linux/amd64`
 - 基线：`php:8.4-fpm-bookworm` + nginx（并发、SSE 直通）
-- 内置：`usque`（HTTP/2 over TCP）、`opencode2api v1.5.2-o2a.1`，固定 sha256 校验
+- 内置：`usque`（HTTP/2 over TCP）、`opencode2api v1.5.2-mcp2`，固定 sha256 校验
 - 新增：容器内 `keepalive` 循环，用浏览器请求头定时访问**对端节点**，两个节点互相把对方唤醒/保温
 
 > 旧版 `php-usque-pool-docker` 保持不变；这个仓库是特殊版本。
